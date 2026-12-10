@@ -1,55 +1,39 @@
-# Git Repository
+# METR
 
-You can find all of the code used for this project from [Gitlab](https://git.cs.bham.ac.uk/projects-2022-23/jxp042) or [Github](https://github.com/jiwonhaha/finalProject).
+METR estimates 17 anatomical landmarks on a non-human primate. Jiwon Park’s 2023 BSc thesis adapted PETR from human pose estimation to OpenMonkeyChallenge. It reports 80.7% test mAP and 92.8% mean PCK@0.2.
 
-# Third Party
+[Live pose explorer](https://jiwonhaha.github.io/metr/) · [Thesis (PDF)](https://jiwonhaha.github.io/resources/thesis.pdf)
 
-1. Clone 'mmcv'
-clone the git repository of [mmcv](https://github.com/open-mmlab/mmcv/tree/30f305810702f47525a28e6a58d52414ecb79d0f) on /ROOT/jxp042/third_party/.
+## Browser inference
 
-2. Clone 'mmdetection'
-clone the git repository of [mmdetection](https://github.com/open-mmlab/mmdetection/tree/ca11860f4f3c3ca2ce8340e2686eeaec05b29111) on /ROOT/jxp042/third_party/.
+Start a local server from the repository root and open <http://localhost:8000/browser/site/>. The examples load immediately. **Run METR** downloads the model on first use and processes the selected photograph locally. **Choose photo** opens an image from your device. The explorer shows the highest-scoring primate when its score reaches 0.3.
 
-# Installation
+```sh
+python3 -m http.server 8000 --bind 127.0.0.1
+```
 
-Opera relies on several basic packages such as MMCV, MMDetection, etc, so you need to install these packages at first.
+The browser export uses the published 12-epoch fine-tuned checkpoint (epoch 112 including pretraining), fixed 384 × 384 RGB inputs, float16 weight storage and float32 inference. The thesis evaluated aspect-ratio-preserving inputs with the research configuration. Archived predictions can be compared with the test annotations before running a new prediction. The four example photos and annotations come from OpenMonkeyChallenge.
 
-Before Installation, clone git repository of mmcv and mmdetection in third_party folder.   
-After that, you can run codes below.
+After downloading the checkpoint linked below, rebuild the ONNX model in a Python 3.10 environment.
 
+```sh
+python -m pip install torch==2.3.1 torchvision==0.18.1 onnx==1.17.0 "numpy<2"
+python browser/export_model.py epoch_112.pth browser/site/model.onnx
+```
 
-1. Install `mmcv`
+Checkpoint SHA-256 is `168c7dd544900c7d5a55838ad8aaa831d42736a2d467dc75fe1c4654a4c2d580`. The site bundles ONNX Runtime Web 1.22.0 with its notices in `browser/site/vendor/`.
 
-   ```bash
-   cd /ROOT/finalProject/third_party/mmcv
-   MMCV_WITH_OPS=1 pip install -e .
-   ```
+## Research environment
 
-2. Install `mmdet`
+The original training and evaluation code uses Linux, CUDA, PyTorch and the pinned MMCV and MMDetection submodules. The browser demo above runs independently of this environment. In a compatible PyTorch environment, install the research dependencies from the repository root.
 
-   ```bash
-   cd /ROOT/finalProject/third_party/mmdetection
-   pip install -e .
-   ```
-
-3. Install `opera`
-
-   ```bash
-   cd /ROOT/finalProject
-   pip install -r requirements.txt
-   pip install -e .
-   ```
-
-
-
-## Requirements
-
-- Linux
-- Python 3.7+
-- PyTorch 1.8+
-- CUDA 10.1+
-- [MMCV](https://mmcv.readthedocs.io/en/latest/#installation)
-- [MMDetection](https://mmdetection.readthedocs.io/en/latest/#installation)
+```sh
+git submodule update --init --recursive
+MMCV_WITH_OPS=1 python -m pip install -e third_party/mmcv
+python -m pip install -e third_party/mmdetection
+python -m pip install -r requirements.txt
+python -m pip install -e .
+```
 
 ## Getting Started
 
@@ -59,61 +43,50 @@ After that, you can run codes below.
 
 ### Download annotation file which is converted to COCO keypoint format
 
-- [Training Annotation File](https://drive.google.com/file/d/1-8c652RrCyKI0mAor_KPlI_WQ8EMQPYV/view?usp=share_link) 
-        
-- [Validation Annotation File](https://drive.google.com/file/d/1DZcVRiXCpGsbrfZz9ABFUFs68PNSfgx8/view?usp=share_link) 
+- [Training Annotation File](https://drive.google.com/file/d/1-8c652RrCyKI0mAor_KPlI_WQ8EMQPYV/view?usp=share_link)
 
-- [Test Annotation File](https://drive.google.com/file/d/1AiU1KqqPLhGWDnKPvfNiTQuSY4hBUsYt/view?usp=share_link) 
-         
+- [Validation Annotation File](https://drive.google.com/file/d/1DZcVRiXCpGsbrfZz9ABFUFs68PNSfgx8/view?usp=share_link)
+
+- [Test Annotation File](https://drive.google.com/file/d/1AiU1KqqPLhGWDnKPvfNiTQuSY4hBUsYt/view?usp=share_link)
+
 
 ### Download checkpoint
 
 - [Checkpoint with 12 epochs](https://drive.google.com/file/d/1OwBYLV7y5illjyWfspIq6u76iS0CP568/view?usp=share_link)
 
-Put dataset, and both annotation files to directory.'/ROOT/finalProject/monkey_dataset/.'       
+Place the three annotation files and the train, val and test image directories under `monkey_dataset/`.
 
-       
-### Inference       
-Run this code   
 
-``` bash
-python3 demo/image_demo.py --out-file (output filename you want to product) (file directory you want to inference) configs/petr/petr_r50_monkey_coco.py (checkpoint directory)
+### Single-image inference
+
+```sh
+python demo/image_demo.py photo.jpg configs/petr/petr_r50_monkey_coco.py epoch_112.pth --out-file pose.jpg
 ```
 
-### Training        
-Run this code        
+### Fine-tuning and evaluation
 
-``` bash
-bash tools/dist_train.sh configs/petr/petr_r50_monkey_coco.py 1 --work-dir monkeyDir --gpu-id 0 --resume-from (checkpoint directory which is start point)
+Start a new 12-epoch run using the human-pose PETR ResNet-50 checkpoint. The training script updates pose-head parameters with AdamW at a learning rate of 0.00002. Replace the checkpoint path with your local PETR weights.
+
+```sh
+python tools/train.py configs/petr/petr_r50_monkey_coco.py --work-dir monkeyDir --cfg-options load_from=/path/to/pretrained_petr.pth
 ```
 
-### Evaluation about Average Precision (AP)
+Evaluate the published METR checkpoint on the test split and write the predictions to `results/metr.keypoints.json`.
 
-Run this code, it will give you outcome respect to mAP, APL, AP50, AP75.   
-
-``` bash
-bash tools/dist_test.sh configs/petr/petr_r50_monkey_coco.py (checkpoint directory) 1 --eval keypoints
+```sh
+mkdir -p results
+python tools/test.py configs/petr/petr_r50_monkey_coco.py epoch_112.pth --eval keypoints --eval-options jsonfile_prefix=results/metr
 ```
 
-### Evaluation about Probability of Correct Keypoint (PCK)
+### Reproduce the test metrics
 
-After running Evaluation code for average precision, you can obtain PredictedTest.json.
+Use the [archived predictions](https://drive.google.com/file/d/1W-qtnWe2NGpxMymXJvCQEFFZ8TsD1wAJ/view?usp=share_link) and the test annotation file above. The evaluator matches instances by image ID. Use the following command to print per-landmark PCK and COCO keypoint AP.
 
-or download already [generated result file](https://drive.google.com/file/d/1W-qtnWe2NGpxMymXJvCQEFFZ8TsD1wAJ/view?usp=share_link)
-
-After finishing one of approach, you can get PCK @ 0.2 result for each keypoint by compiling code below.
-
-``` bash
-python3 pck@0.2.py
+```sh
+python tools/evaluate_metr.py monkey_dataset/cocoMonkeyTest.json PredictedTest.json --ap
 ```
 
-### Evaluation about Average Precision (AP) With Different OKS Loss Threshold
-
-You can manually modify the threshold in averagePrecision.py file and compile:
-``` bash
-python3 averagePrecision.py
-```
-
+The original evaluation script normalizes distance by the square root of the annotated area, reproducing Table 2 (0.9279 before rounding). Equation 4 describes bounding-box width. Pass `--normalization bbox-width` to evaluate that definition (0.9253).
 
 ## Acknowledgement
 

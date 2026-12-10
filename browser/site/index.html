@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore METR’s 17-landmark primate pose estimates and run Jiwon Park’s trained transformer on a photo in your browser.">
+  <title>METR · Primate pose estimation | Jiwon Park</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23163530'/%3E%3Ctext x='7' y='30' font-size='28' fill='%23d9ff74'%3EM%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><nav class="wrap"><a class="brand" href="https://jiwonhaha.github.io/">Jiwon Park</a><div><a href="#explorer">Pose explorer</a><a href="#results">Results</a><a href="https://github.com/jiwonhaha/METR">GitHub ↗</a></div></nav></header>
+  <main class="wrap">
+    <section class="intro"><div><p class="eyebrow">Computer vision research · 2023</p><h1>METR<span>.</span></h1></div>
+      <div class="summary"><h2>Primate pose estimation <br>with transformers</h2><p>From eyes to tail, METR locates 17 landmarks on a non-human primate in a single photograph.</p>
+      <a class="paper" href="https://jiwonhaha.github.io/resources/thesis.pdf">Read the thesis ↗</a></div></section>
+    <section id="explorer"><div class="section-head"><h2>Pose explorer</h2><span>OpenMonkeyChallenge</span></div>
+      <div class="explorer">
+        <figure><div id="stage"><img id="photo" src="samples/test_0009185.jpg" alt="Primate seated in grass"><svg id="overlay" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg></div>
+        <figcaption><strong id="caption">Seated in grass</strong><span id="origin">Saved test prediction</span></figcaption></figure>
+        <div class="controls">
+          <fieldset><legend>Sample photographs</legend><div id="samples"></div></fieldset>
+          <fieldset><legend>Overlay</legend><label><input type="checkbox" id="prediction" checked><i class="dot predicted"></i> METR prediction</label>
+            <label><input type="checkbox" id="annotation"><i class="dot annotated"></i> Dataset annotation</label></fieldset>
+          <div class="inference"><h3>Try the model</h3><p>Choose a single-primate photo or run the selected sample. Inference runs on your device after an 88 MB model download.</p>
+            <div class="actions"><label class="upload">Choose photo<input id="upload" type="file" accept="image/*"></label><button id="run" type="button" disabled>Run METR</button></div>
+            <p id="status" role="status" aria-live="polite">Loading samples…</p></div>
+        </div>
+      </div><noscript>Enable JavaScript to use the interactive explorer.</noscript>
+    </section>
+    <section id="results"><div class="section-head"><h2>Research results</h2><span>Thesis · Tables 1 &amp; 2</span></div>
+      <div class="metrics"><div><strong>80.7</strong><span>Test mAP (%)</span></div><div><strong>92.8<span>%</span></strong><span>Mean PCK@0.2</span></div><div><strong>22,306</strong><span>Test photographs</span></div></div>
+      <div class="notes"><div><h3>From human to primate pose</h3><p>METR adapts a PETR model pretrained on human poses. A ResNet-50 backbone extracts visual features, a transformer predicts a pose, and a joint decoder refines each landmark. The thesis selected 12 epochs of fine-tuning on OpenMonkeyChallenge.</p></div>
+      <div><h3>Where estimates diverge</h3><p>The tail had the lowest PCK@0.2 at 84.6%. The thesis notes that the human training data has no tail landmark and that a tail can be difficult to distinguish from a branch. Compare the prediction with the annotation in the explorer.</p></div></div>
+      <p class="footnote">The reported metrics use the thesis evaluation pipeline. The browser model uses the same checkpoint with a 384 × 384 input and reduced-precision weight storage.</p></section>
+  </main><footer><div class="wrap"><span>Jiwon Park · BSc Computer Science, 2023</span><a href="https://competitions.codalab.org/competitions/34342">OpenMonkeyChallenge dataset ↗</a></div></footer>
+  <script type="module" src="app.js"></script>
+</body></html>

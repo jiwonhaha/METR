@@ -122,20 +122,16 @@ model = dict(
             cls_cost=dict(type='mmdet.FocalLossCost', weight=2.0),
             kpt_cost=dict(type='opera.KptL1Cost', weight=70.0),
             oks_cost=dict(type='opera.OksCost', weight=7.0))),
-    test_cfg=dict(max_per_img=20))  # set 'max_per_img=20' for time counting
-# optimizer
-optimizer = dict(
-    type='AdamW',
-    lr=2e-4,
-    weight_decay=0.0001,
-    paramwise_cfg=dict(
-        custom_keys={
-            'backbone': dict(lr_mult=0.1),
-            'sampling_offsets': dict(lr_mult=0.1),
-            'reference_points': dict(lr_mult=0.1)
-        }))
+    test_cfg=dict(max_per_img=1))
+
+# Evaluate on the held-out split. Validation during training uses the base config.
+data = dict(test=dict(ann_file='monkey_dataset/cocoMonkeyTest.json',
+                      img_prefix='monkey_dataset/test'))
+# Fine-tune the pose head from a PETR checkpoint supplied through load_from.
+load_from = None
+resume_from = None
+optimizer = dict(type='AdamW', lr=2e-5, weight_decay=1e-4)
 optimizer_config = dict(grad_clip=dict(max_norm=0.1, norm_type=2))
-# learning policy
-lr_config = dict(policy='step', step=[80])
-runner = dict(type='EpochBasedRunner', max_epochs=150)
-checkpoint_config = dict(interval=1, max_keep_ckpts=20)
+lr_config = dict(policy='fixed')
+runner = dict(type='EpochBasedRunner', max_epochs=12)
+checkpoint_config = dict(interval=1, max_keep_ckpts=12)
