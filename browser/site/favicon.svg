@@ -1,22 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="#e3f2fd" />
-
-  <text x="54" y="45" 
-        font-family="Arial, sans-serif" 
-        font-weight="900" 
-        font-size="40" 
-        fill="#2c3e50" 
-        text-anchor="middle">
-    P
-  </text>
-  
-  <text x="50" y="82" 
-        font-family="Arial, sans-serif" 
-        font-weight="900" 
-        font-size="40" 
-        fill="#2c3e50" 
-        text-anchor="middle"
-        letter-spacing="-1">
-    JW
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-labelledby="title">
+  <title id="title">Jiwon Park monogram</title>
+  <rect width="128" height="128" rx="29" fill="#152e3e"/>
+  <g transform="translate(21 1) scale(.94) skewX(-11)">
+    <path fill="#fff8e9" d="M33 32h23v42c0 16-10 26-25 26-10 0-18-5-22-13l12-8c2 5 5 7 10 7 7 0 11-5 11-13V46H33z"/>
+    <path fill="#75dbbd" fill-rule="evenodd" d="M62 32h24c16 0 26 8 26 22S102 77 86 77H76v19l-14 7zm14 14v17h10c7 0 12-3 12-9s-5-8-12-8z"/>
+  </g>
 </svg>
