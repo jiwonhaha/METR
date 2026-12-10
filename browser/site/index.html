@@ -1,19 +1,71 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Explore METR’s 17-landmark primate pose estimates and run Jiwon Park’s trained transformer on a photo in your browser.">
-  <title>METR · Primate pose estimation | Jiwon Park</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23163530'/%3E%3Ctext x='7' y='30' font-size='28' fill='%23d9ff74'%3EM%3C/text%3E%3C/svg%3E">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How METR adapts a human pose transformer to locate 17 landmarks on non-human primates. Explore the architecture, thesis results and interactive demo.">
+  <title>METR · Non-Human Primate Pose Estimation with Transformers</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&amp;display=swap">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23363636'/%3E%3Ctext x='7' y='30' font-size='28' fill='white'%3EM%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header><nav class="wrap"><a class="brand" href="https://jiwonhaha.github.io/">Jiwon Park</a><div><a href="#explorer">Pose explorer</a><a href="#results">Results</a><a href="https://github.com/jiwonhaha/METR">GitHub ↗</a></div></nav></header>
-  <main class="wrap">
-    <section class="intro"><div><p class="eyebrow">Computer vision research · 2023</p><h1>METR<span>.</span></h1></div>
-      <div class="summary"><h2>Primate pose estimation <br>with transformers</h2><p>From eyes to tail, METR locates 17 landmarks on a non-human primate in a single photograph.</p>
-      <a class="paper" href="https://jiwonhaha.github.io/resources/thesis.pdf">Read the thesis ↗</a></div></section>
-    <section id="explorer"><div class="section-head"><h2>Pose explorer</h2><span>OpenMonkeyChallenge</span></div>
+  <header class="publication-header">
+    <h1>METR: Non-Human Primate Pose Estimation with Transformers</h1>
+    <p class="byline"><a href="https://jiwonhaha.github.io/">Jiwon Park</a> · BSc Computer Science, 2023</p>
+    <nav class="publication-links" aria-label="Project resources">
+      <a href="#explorer">Pose explorer</a>
+      <a href="https://jiwonhaha.github.io/resources/thesis.pdf">Paper</a>
+      <a href="https://github.com/jiwonhaha/METR">Code</a>
+    </nav>
+  </header>
+  <main>
+    <figure class="teaser">
+      <div class="pair">
+        <img src="samples/test_0009185.jpg" width="500" height="334" alt="A primate sitting on a log in grass.">
+        <img src="figures/seated-prediction.jpg" width="500" height="334" alt="The same photograph with METR’s predicted skeleton over the primate.">
+      </div>
+      <figcaption>An OpenMonkeyChallenge test photograph (left) and METR’s 17-landmark pose estimate (right).</figcaption>
+    </figure>
+
+    <section class="prose" id="summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">Thesis summary</h2>
+      <p>Can a model trained to locate human joints learn the anatomy of another primate? The thesis starts with PETR, a transformer pretrained on human poses in COCO 2017, and fine-tunes it on 66,916 OpenMonkeyChallenge photographs. Both datasets label 17 landmarks. Eyes and wrists have direct counterparts, while the primate tail requires the model to learn a landmark absent from human annotations.</p>
+      <p>Validation performance leveled off after 12 epochs of fine-tuning. On 22,306 held-out photographs, METR achieved 80.7% mean average precision, compared with 78.5% for the strongest convolutional baseline in the thesis. The tail remained the hardest landmark to place, particularly where it crossed branches or disappeared into the background.</p>
+    </section>
+
+    <section class="prose" id="architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">Model architecture</h2>
+      <figure class="method-figure">
+        <a href="figures/petr-architecture.png" aria-label="Open the full-size PETR architecture diagram">
+          <img loading="lazy" src="figures/petr-architecture.png" width="1636" height="620" alt="PETR passes multiscale image features through a visual encoder, a whole-pose decoder and a joint refinement decoder.">
+        </a>
+        <figcaption>Figure 4 of the thesis shows PETR’s original human-pose architecture. METR uses the same stages to predict primate landmarks. <a href="https://openaccess.thecvf.com/content/CVPR2022/html/Shi_End-to-End_Multi-Person_Pose_Estimation_With_Transformers_CVPR_2022_paper.html">Shi et al., CVPR 2022</a></figcaption>
+      </figure>
+      <h3>Extract features at four scales</h3>
+      <p>A ResNet-50 backbone processes the photograph. Three backbone feature maps and a fourth, coarser map each have 256 channels after projection. The finer maps retain small details such as an eye or wrist. The coarser maps cover more of the animal in each feature.</p>
+      <h3>Encode the image and propose a pose</h3>
+      <p>Six encoder layers combine information across scales. Their deformable attention samples a learned set of image locations, giving each feature context from elsewhere in the photograph. A three-layer pose decoder then uses 300 pose queries. Each query represents a candidate animal and predicts both a detection score and an initial set of 17 coordinate pairs.</p>
+      <h3>Refine individual landmarks</h3>
+      <p>For the highest-scoring pose, a two-layer joint decoder assigns one query to each landmark. The wrist query, for example, can use information from the elbow as well as image features near its initial estimate. Each layer predicts a horizontal and vertical correction. The final coordinates place the skeleton on the photograph.</p>
+    </section>
+
+    <section class="prose" id="results" aria-labelledby="results-title">
+      <h2 id="results-title">Results</h2>
+      <table>
+        <caption>Selected results on the OpenMonkeyChallenge test set, from thesis Tables 1 and 2.</caption>
+        <thead><tr><th scope="col">Model</th><th scope="col">Mean AP</th><th scope="col">Mean PCK@0.2</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">SimpleBaseline (ResNet-152)</th><td>78.5%</td><td>90.1%</td></tr>
+          <tr><th scope="row">HRNet-W48</th><td>76.5%</td><td>90.3%</td></tr>
+          <tr class="metr-row"><th scope="row">METR (ResNet-50)</th><td>80.7%</td><td>92.8%</td></tr>
+        </tbody>
+      </table>
+      <p>Mean AP measures pose precision across a range of keypoint-similarity thresholds. PCK@0.2 counts landmarks that fall within a distance tolerance scaled to the animal’s size. METR scored 95.3% on each eye and 84.6% on the tail. In a training ablation, updating the encoder and decoder together gave better validation mAP than updating either alone.</p>
+    </section>
+
+    <section class="demo-section" id="explorer" aria-labelledby="explorer-title">
+      <h2 id="explorer-title">Pose explorer</h2>
       <div class="explorer">
         <figure><div id="stage"><img id="photo" src="samples/test_0009185.jpg" alt="Primate seated in grass"><svg id="overlay" aria-hidden="true" preserveAspectRatio="xMidYMid meet"></svg></div>
         <figcaption><strong id="caption">Seated in grass</strong><span id="origin">Saved test prediction</span></figcaption></figure>
@@ -26,12 +78,10 @@
             <p id="status" role="status" aria-live="polite">Loading samples…</p></div>
         </div>
       </div><noscript>Enable JavaScript to use the interactive explorer.</noscript>
+      <p class="demo-note">The browser demo uses the thesis checkpoint with 384 × 384 inputs and reduced-precision weight storage. The table above reports scores from the original evaluation.</p>
     </section>
-    <section id="results"><div class="section-head"><h2>Research results</h2><span>Thesis · Tables 1 &amp; 2</span></div>
-      <div class="metrics"><div><strong>80.7</strong><span>Test mAP (%)</span></div><div><strong>92.8<span>%</span></strong><span>Mean PCK@0.2</span></div><div><strong>22,306</strong><span>Test photographs</span></div></div>
-      <div class="notes"><div><h3>From human to primate pose</h3><p>METR adapts a PETR model pretrained on human poses. A ResNet-50 backbone extracts visual features, a transformer predicts a pose, and a joint decoder refines each landmark. The thesis selected 12 epochs of fine-tuning on OpenMonkeyChallenge.</p></div>
-      <div><h3>Where estimates diverge</h3><p>The tail had the lowest PCK@0.2 at 84.6%. The thesis notes that the human training data has no tail landmark and that a tail can be difficult to distinguish from a branch. Compare the prediction with the annotation in the explorer.</p></div></div>
-      <p class="footnote">The reported metrics use the thesis evaluation pipeline. The browser model uses the same checkpoint with a 384 × 384 input and reduced-precision weight storage.</p></section>
-  </main><footer><div class="wrap"><span>Jiwon Park · BSc Computer Science, 2023</span><a href="https://competitions.codalab.org/competitions/34342">OpenMonkeyChallenge dataset ↗</a></div></footer>
+  </main>
+  <footer><a href="https://jiwonhaha.github.io/">Jiwon Park</a> · <a href="https://competitions.codalab.org/competitions/34342">OpenMonkeyChallenge dataset</a></footer>
   <script type="module" src="app.js"></script>
-</body></html>
+</body>
+</html>

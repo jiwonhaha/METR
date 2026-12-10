@@ -4,6 +4,19 @@ METR estimates 17 anatomical landmarks on a non-human primate. Jiwon Park’s 20
 
 [Live pose explorer](https://jiwonhaha.github.io/metr/) · [Thesis (PDF)](https://jiwonhaha.github.io/resources/thesis.pdf)
 
+## Thesis summary
+
+The study asks whether a transformer trained on human joints can learn non-human primate anatomy. PETR starts with human-pose weights from COCO 2017 and learns the OpenMonkeyChallenge landmark definitions from 66,916 training images. Validation performance leveled off at epoch 12. Across 22,306 held-out images, METR reached 80.7% mAP and 92.8% mean PCK@0.2. The strongest convolutional baseline in the thesis reached 78.5% mAP. The tail was the least accurate landmark (84.6% PCK@0.2). It has no human counterpart and can be hard to distinguish from branches.
+
+## Architecture
+
+1. **Backbone.** ResNet-50 and a channel mapper produce four feature maps with 256 channels each. They preserve both small anatomical details and the animal’s overall shape.
+2. **Visual encoder.** Six deformable-attention layers gather evidence at learned locations across the four scales and produce a shared representation of the image.
+3. **Pose decoder.** Three layers update 300 candidate pose queries. Each query predicts a detection score and 17 initial landmark locations.
+4. **Joint decoder.** Two refinement layers update one query per landmark for the selected pose. Each query attends to other landmarks and image features before predicting an offset to its coordinates.
+
+[Architecture diagram and explanation](https://jiwonhaha.github.io/metr/#architecture)
+
 ## Browser inference
 
 Start a local server from the repository root and open <http://localhost:8000/browser/site/>. The examples load immediately. **Run METR** downloads the model on first use and processes the selected photograph locally. **Choose photo** opens an image from your device. The explorer shows the highest-scoring primate when its score reaches 0.3.
