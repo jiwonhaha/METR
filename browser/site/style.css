@@ -26,7 +26,7 @@ a { color: #2069a2; text-underline-offset: 3px; }
 
 .publication-header {
   text-align: center;
-  padding-top: clamp(48px, 7vw, 102px);
+  padding-top: clamp(30px, 5vw, 62px);
   padding-bottom: 40px;
 }
 
@@ -36,6 +36,9 @@ h1 {
   margin: auto;
   font: 600 clamp(2rem, 4.5vw, 3rem)/1.13 "Google Sans", Arial, sans-serif;
 }
+
+.home-mark { display: inline-flex; margin-bottom: 14px; border-radius: 8px; }
+.home-mark img { display: block; }
 
 .byline { margin: 15px 0; font-size: 1.05rem; }
 .byline a { text-decoration: none; }
